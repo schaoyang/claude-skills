@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+node_modules/
+.idea/
+.vscode/
+*.log
+*.bak
+.DS_Store
+Thumbs.db
+
+# 视频工程产物（工程本身建在 ~/video-demo，不在本仓库）
+*.mp4
+*.wav
+frames/
+.segments/
+preview_*.jpg
+sheet.jpg
+
+# 凭据，绝不提交
+*.env
+.env
+*secret*

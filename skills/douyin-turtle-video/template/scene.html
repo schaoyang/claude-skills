@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<style>
+  /* 优先本机安装的 Noto Sans SC（思源黑体，OFL 可商用）；都没有则回退微软雅黑 */
+  @font-face { font-family: "NotoSC"; src: local("Noto Sans SC"), local("NotoSansSC-VF"), url("file:///C:/Windows/Fonts/NotoSansSC-VF.ttf"); font-weight: 100 900; }
+  html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: #F7E1C4; }
+  svg { display: block; }
+  text { font-family: "NotoSC", "Microsoft YaHei", "PingFang SC", sans-serif; }
+</style>
+</head>
+<body>
+<svg id="stage" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#A6DCE0"/><stop offset="100%" stop-color="#6FBFC9"/>
+  </linearGradient>
+  <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#FFE38A" stop-opacity="0.75"/><stop offset="100%" stop-color="#FFE38A" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#BFE3EE"/><stop offset="60%" stop-color="#F8EBCD"/><stop offset="100%" stop-color="#F8EBCD"/>
+  </linearGradient>
+  <filter id="tint" x="-20%" y="-20%" width="140%" height="140%">
+    <feColorMatrix id="tintM" type="saturate" values="1"/>
+  </filter>
+  <clipPath id="shellClip"><path d="M-138 -12 C -138 -118 -62 -150 2 -150 C 72 -150 138 -112 142 -12 Z"/></clipPath>
+  <clipPath id="tankClip"><rect x="72" y="652" width="936" height="566"/></clipPath>
+</defs>
+
+<!-- ================= 场景层：每个场景一个 <g class="scene">，按 script.json 的 scene 字段切换 ================= -->
+<g id="scenes">
+<g id="scene-tank" class="scene">
+<!-- ================= 背景：墙 + 柜子 ================= -->
+<rect width="1080" height="1920" fill="#F7E1C4"/>
+<g id="stripes"></g>
+<rect x="0" y="1230" width="1080" height="690" fill="#B8714A"/>
+<rect x="0" y="1222" width="1080" height="26" fill="#D08A5C"/>
+<rect x="0" y="1248" width="1080" height="10" fill="#9E5E3C"/>
+<rect x="40" y="1300" width="480" height="560" rx="14" fill="#C27C52" stroke="#9E5E3C" stroke-width="5"/>
+<rect x="560" y="1300" width="480" height="560" rx="14" fill="#C27C52" stroke="#9E5E3C" stroke-width="5"/>
+<rect x="230" y="1340" width="100" height="18" rx="9" fill="#E7B48A"/>
+<rect x="750" y="1340" width="100" height="18" rx="9" fill="#E7B48A"/>
+
+<!-- ================= 鱼缸 ================= -->
+<g id="tank">
+  <rect x="60" y="640" width="960" height="590" rx="10" fill="#3D3A45"/>
+  <g clip-path="url(#tankClip)">
+    <rect x="72" y="652" width="936" height="566" fill="#EAF6F6"/>
+    <path id="waterBody" fill="url(#water)"/>
+    <g id="beams" opacity="0.8">
+      <polygon points="180,870 250,870 120,1218 40,1218" fill="url(#beam)"/>
+      <polygon points="330,870 380,870 260,1218 200,1218" fill="url(#beam)"/>
+      <polygon points="600,870 640,870 560,1218 510,1218" fill="url(#beam)"/>
+    </g>
+    <!-- 底砂 -->
+    <path d="M72 1180 Q 300 1160 540 1176 T 1008 1170 L1008 1218 L72 1218 Z" fill="#D9C7A1"/>
+    <g id="gravel"></g>
+    <!-- 水草 -->
+    <g id="plantL" fill="#4E9A6A"></g>
+    <g id="plantR" fill="#5BAA74"></g>
+    <!-- 晒台：石头斜坡 -->
+    <g id="platform">
+      <path d="M470 960 L560 830 L930 830 Q 960 830 960 858 L960 1040 Q 900 1070 780 1060 Q 620 1045 470 960 Z" fill="#A79C8E"/>
+      <path d="M560 830 L930 830 Q 960 830 960 858 L960 872 L531 872 Z" fill="#C4B9AA"/>
+      <circle cx="650" cy="930" r="14" fill="#958A7D"/><circle cx="820" cy="970" r="20" fill="#958A7D"/><circle cx="900" cy="910" r="10" fill="#958A7D"/>
+    </g>
+    <g id="bubbles" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.8"></g>
+    <!-- 乌龟（原创角色） -->
+    <g id="germs"></g>
+    <g id="uvWaves" fill="none" stroke="#9B6BFF" stroke-width="7" stroke-linecap="round"></g>
+    <path id="surface" fill="none" stroke="#FFFFFF" stroke-width="5" opacity="0.9"/>
+  </g>
+  <!-- 缸沿 -->
+  <rect x="60" y="640" width="960" height="14" fill="#2E2B35"/>
+  <!-- 晒灯 -->
+  <g id="lamp">
+    <polygon id="lampCone" points="742,600 836,600 990,834 560,834" fill="url(#cone)"/>
+    <rect x="904" y="560" width="14" height="96" rx="6" fill="#4A4652"/>
+    <path d="M911 570 Q 880 540 840 556" stroke="#4A4652" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M730 604 Q 730 540 789 540 Q 848 540 848 604 Z" fill="#E7714A"/>
+    <rect x="726" y="598" width="126" height="12" rx="6" fill="#C95A37"/>
+    <ellipse id="bulb" cx="789" cy="612" rx="30" ry="12" fill="#FFF3B0"/>
+  </g>
+</g>
+</g>
+
+<!-- ================= 场景：户外晒太阳（示例，可复制改造） ================= -->
+<g id="scene-outdoor" class="scene">
+  <rect width="1080" height="1920" fill="url(#skyGrad)"/>
+  <g id="sunRays" transform="translate(880 720)"></g>
+  <circle cx="880" cy="720" r="78" fill="#FFD25A"/>
+  <circle cx="880" cy="720" r="60" fill="#FFE07A"/>
+  <g id="clouds" fill="#FFFFFF" opacity="0.9">
+    <g id="cloud1"><ellipse cx="0" cy="0" rx="70" ry="30"/><ellipse cx="-40" cy="8" rx="44" ry="24"/><ellipse cx="44" cy="10" rx="40" ry="22"/></g>
+    <g id="cloud2"><ellipse cx="0" cy="0" rx="56" ry="24"/><ellipse cx="-34" cy="6" rx="36" ry="20"/><ellipse cx="36" cy="8" rx="34" ry="18"/></g>
+  </g>
+  <path d="M0 1000 Q 200 900 420 980 T 1080 940 L1080 1250 L0 1250 Z" fill="#B7D99A"/>
+  <path d="M0 1080 Q 300 1010 600 1070 T 1080 1050 L1080 1250 L0 1250 Z" fill="#94C57E"/>
+  <rect x="0" y="1150" width="1080" height="770" fill="#7DB86A"/>
+  <path d="M0 1150 Q 270 1130 540 1150 T 1080 1150 L1080 1170 L0 1170 Z" fill="#8CC57A"/>
+  <ellipse cx="240" cy="1215" rx="230" ry="60" fill="#6FB7C4"/>
+  <ellipse cx="240" cy="1208" rx="200" ry="46" fill="#8FD0D8"/>
+  <g id="ripples" fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0.7"></g>
+  <path d="M590 1110 Q 600 990 740 985 Q 880 985 900 1110 Q 760 1135 590 1110 Z" fill="#B7AA98"/>
+  <path d="M610 1040 Q 640 996 740 993 Q 840 993 872 1040 Q 760 1022 610 1040 Z" fill="#CDC2B2"/>
+  <circle cx="680" cy="1080" r="12" fill="#A3967F"/><circle cx="820" cy="1090" r="16" fill="#A3967F"/>
+  <g id="grassTufts" fill="#5E9E4E"></g>
+  <g id="flowers"></g>
+</g>
+</g>
+
+<!-- ================= 角色层：乌龟（独立于场景，所有场景共用） ================= -->
+<g id="turtleLayer">
+    <g id="turtle" filter="url(#tint)">
+      <g id="tBody">
+        <g id="legBack" transform="translate(-88 -18)">
+          <rect x="-20" y="0" width="40" height="70" rx="20" fill="#5CB04C"/>
+          <circle cx="-10" cy="66" r="7" fill="#4E9A41"/><circle cx="4" cy="70" r="7" fill="#4E9A41"/><circle cx="16" cy="64" r="7" fill="#4E9A41"/>
+        </g>
+        <path id="tail" d="M-130 -26 L-172 -10 L-128 -6 Z" fill="#5CB04C"/>
+        <g id="neckHead">
+          <path d="M100 -46 L168 -66 L176 -28 L104 -14 Z" fill="#5CB04C"/>
+          <path d="M112 -40 L170 -56 M114 -28 L172 -44" stroke="#E9D85A" stroke-width="5" stroke-linecap="round"/>
+          <g id="head" transform="translate(200 -62)">
+            <ellipse cx="0" cy="0" rx="52" ry="40" fill="#66BC54"/>
+            <path d="M-34 6 Q -10 -2 14 4" stroke="#E9D85A" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="-26" cy="-2" rx="17" ry="9" fill="#E24A3B" transform="rotate(-12 -26 -2)"/>
+            <g id="eye" transform="translate(12 -14)">
+              <circle r="17" fill="#FFFFFF" stroke="#2F5E24" stroke-width="3"/>
+              <circle cx="5" cy="1" r="9" fill="#1E2A1A"/>
+              <circle cx="8" cy="-3" r="3" fill="#FFFFFF"/>
+              <rect id="lid" x="-19" y="-19" width="38" height="0" fill="#66BC54"/>
+            </g>
+            <path id="mouth" d="M24 16 Q 38 22 48 12" stroke="#2F5E24" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+        <!-- 腹甲 -->
+        <path d="M-136 -14 Q 0 8 142 -14 L142 -2 Q 0 22 -136 -2 Z" fill="#F0DA6A"/>
+        <!-- 背甲 -->
+        <g id="shell">
+          <path d="M-138 -12 C -138 -118 -62 -150 2 -150 C 72 -150 138 -112 142 -12 Z" fill="#3F8F3A"/>
+          <g clip-path="url(#shellClip)" fill="#56A84B" stroke="#2C6D2A" stroke-width="5">
+            <polygon points="-40,-150 40,-150 52,-108 0,-86 -52,-108"/>
+            <polygon points="-52,-108 0,-86 0,-40 -60,-40 -86,-80"/>
+            <polygon points="52,-108 0,-86 0,-40 60,-40 86,-80"/>
+            <polygon points="-86,-80 -60,-40 -100,-12 -150,-12 -140,-70"/>
+            <polygon points="86,-80 60,-40 100,-12 150,-12 140,-70"/>
+            <polygon points="-60,-40 0,-40 60,-40 100,-12 -100,-12"/>
+          </g>
+          <g fill="#7CC46A" opacity="0.9">
+            <ellipse cx="0" cy="-118" rx="14" ry="9"/><ellipse cx="-30" cy="-70" rx="12" ry="9"/><ellipse cx="30" cy="-70" rx="12" ry="9"/>
+            <ellipse cx="-106" cy="-46" rx="10" ry="8"/><ellipse cx="106" cy="-46" rx="10" ry="8"/>
+          </g>
+          <path d="M-138 -12 C -138 -118 -62 -150 2 -150 C 72 -150 138 -112 142 -12" fill="none" stroke="#2C6D2A" stroke-width="7"/>
+          <ellipse id="shine" cx="-40" cy="-126" rx="34" ry="10" fill="#FFFFFF" opacity="0.25" transform="rotate(-18 -40 -126)"/>
+        </g>
+        <g id="legFront" transform="translate(84 -18)">
+          <rect x="-20" y="0" width="40" height="72" rx="20" fill="#66BC54"/>
+          <circle cx="-12" cy="68" r="7" fill="#4E9A41"/><circle cx="2" cy="72" r="7" fill="#4E9A41"/><circle cx="16" cy="67" r="7" fill="#4E9A41"/>
+        </g>
+        <!-- 水珠 / 细菌（场景 dry 用） -->
+        <g id="drops" fill="#8FD3F2" stroke="#4FA3C9" stroke-width="3"></g>
+      </g>
+    </g>
+</g>
+
+<!-- ================= 信息卡片层 ================= -->
+<g id="cards"></g>
+
+<!-- ================= 标题 ================= -->
+<g id="titleLayer"></g>
+
+<!-- ================= 字幕 ================= -->
+<g id="capLayer">
+  <text id="cap" x="540" y="1460" text-anchor="middle" font-size="60" font-weight="800" fill="#FFFFFF"
+        stroke="#5A3214" stroke-width="12" stroke-linejoin="round" paint-order="stroke"></text>
+</g>
+
+<rect id="fade" width="1080" height="1920" fill="#F7E1C4" opacity="0"/>
+</svg>
+
+<script>
+/* ======================= 工具 ======================= */
+const NS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, s, d) => clamp((t - s) / d);
+const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const backOut = (p) => { const c = 1.9, c3 = c + 1; return 1 + c3 * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const lerp = (a, b, p) => a + (b - a) * p;
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const set = (e, attrs) => { for (const k in attrs) e.setAttribute(k, attrs[k]); };
+const hide = (e, v) => { e.style.display = v ? "none" : ""; };
+// 简易伪随机（确定性）
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+/* ======================= 静态元素生成 ======================= */
+for (let x = 0; x < 1080; x += 72) el("rect", { x, y: 0, width: 4, height: 1222, fill: "#EFD0AC" }, $("stripes"));
+for (let i = 0; i < 140; i++) el("ellipse", { cx: 80 + rnd() * 920, cy: 1182 + rnd() * 32, rx: 4 + rnd() * 6, ry: 3 + rnd() * 4, fill: ["#BFA67E", "#E8DAB9", "#A99070"][i % 3] }, $("gravel"));
+const blades = [];
+function plant(g, baseX, n, h) {
+  for (let i = 0; i < n; i++) { const p = el("path", {}, g); blades.push({ p, x: baseX + i * 22 - n * 11, h: h * (0.7 + rnd() * 0.5), ph: rnd() * 6 }); }
+}
+plant($("plantL"), 170, 5, 260); plant($("plantR"), 560, 4, 190);
+const bubbles = [];
+for (let i = 0; i < 10; i++) bubbles.push({ c: el("circle", { r: 5 + rnd() * 7 }, $("bubbles")), x: 120 + rnd() * 380, sp: 70 + rnd() * 60, ph: rnd() * 10 });
+
+/* ======================= 时间轴（render.js 注入） ======================= */
+const TL = window.TIMELINE;
+const SEG = {}; TL.segments.forEach((s) => (SEG[s.id] = s));
+const segEnd = (id) => { const i = TL.segments.findIndex((s) => s.id === id); return i + 1 < TL.segments.length ? TL.segments[i + 1].start : TL.total; };
+const capStart = (id, i) => SEG[id].captions[i].start;
+
+/* ======================= 标题 ======================= */
+// 每段一组标题：两行，{} 内为高亮关键词（红橙字 + 黄色马克笔底纹）
+const titles = TL.segments.map((s, si) => {
+  const g = el("g", {}, $("titleLayer"));
+  const lines = s.title.map((raw, li) => {
+    const lg = el("g", {}, g);
+    const parts = raw.split(/(\{[^}]*\})/).filter(Boolean);
+    const size = li === 0 ? 96 : 128, y = li === 0 ? 390 : 545;
+    const items = parts.map((p) => {
+      const hl = p.startsWith("{");
+      const txt = hl ? p.slice(1, -1) : p;
+      const mark = hl ? el("rect", { rx: 10, fill: "#FFC94A" }, lg) : null;
+      const t = el("text", { y, "font-size": size, "font-weight": 900, fill: hl ? "#E2502C" : "#4A2A1A" }, lg);
+      t.textContent = txt;
+      return { t, mark, size, y };
+    });
+    return { lg, items };
+  });
+  return { g, lines, seg: s };
+});
+function layoutTitles() {
+  titles.forEach(({ lines }) => lines.forEach(({ items }) => {
+    const ws = items.map((it) => it.t.getComputedTextLength());
+    let x = 540 - ws.reduce((a, b) => a + b, 0) / 2;
+    items.forEach((it, i) => {
+      it.t.setAttribute("x", x);
+      if (it.mark) { it.markX = x - 8; it.markW = ws[i] + 16; set(it.mark, { x: x - 8, y: it.y - it.size * 0.36, height: it.size * 0.42 }); }
+      x += ws[i];
+    });
+  }));
+}
+function renderTitles(t) {
+  titles.forEach(({ g, lines, seg }) => {
+    const s = seg.start - 0.25, e = segEnd(seg.id) - 0.25;
+    const vis = t >= s && t < e + 0.25;
+    hide(g, !vis); if (!vis) return;
+    const out = easeInOut(prog(t, e, 0.25));
+    lines.forEach(({ lg, items }, li) => {
+      const p = backOut(prog(t, s + li * 0.12, 0.45));
+      const sc = Math.max(0.01, p * (1 - out * 0.3));
+      const cy = li === 0 ? 360 : 505;
+      set(lg, { transform: `translate(540 ${cy}) scale(${sc}) translate(-540 ${-cy})`, opacity: clamp(p) * (1 - out) });
+      items.forEach((it) => { if (it.mark) it.mark.setAttribute("width", it.markW * easeOut(prog(t, s + 0.45, 0.4))); });
+    });
+  });
+}
+
+/* ======================= 字幕 ======================= */
+let lastCap = null;
+function renderCaption(t) {
+  let cur = null;
+  TL.segments.forEach((s) => s.captions.forEach((c) => { if (t >= c.start - 0.05 && t < c.end + 0.15) cur = c; }));
+  const cap = $("cap");
+  if (!cur) { cap.textContent = ""; return; }
+  if (cap.textContent !== cur.text) cap.textContent = cur.text;
+  const p = backOut(prog(t, cur.start - 0.05, 0.22));
+  set(cap, { transform: `translate(540 1440) scale(${0.85 + 0.15 * p}) translate(-540 -1440)`, opacity: clamp(p * 1.5) });
+}
+
+/* ======================= 信息卡片 ======================= */
+const cards = $("cards");
+function card(x, y, w, h) {
+  const g = el("g", {}, cards);
+  el("rect", { x: x + 8, y: y + 10, width: w, height: h, rx: 34, fill: "#000000", opacity: 0.12 }, g);
+  el("rect", { x, y, width: w, height: h, rx: 34, fill: "#FFF8EC", stroke: "#E9C79C", "stroke-width": 5 }, g);
+  return g;
+}
+const txt = (g, x, y, s, size, color, weight = 800, anchor = "middle") => { const e = el("text", { x, y, "font-size": size, "font-weight": weight, fill: color, "text-anchor": anchor }, g); e.textContent = s; return e; };
+function popIn(e, t, s, cx, cy, out) {
+  const p = backOut(prog(t, s, 0.4));
+  const o = out == null ? 0 : easeInOut(prog(t, out, 0.3));
+  set(e, { transform: `translate(${cx} ${cy}) scale(${Math.max(0.01, p * (1 - o))}) translate(${-cx} ${-cy})`, opacity: clamp(p * 2) * (1 - o) });
+  hide(e, p <= 0 || o >= 1);
+}
+
+// --- heat：电池充电 + 三个效果
+const heatCard = card(100, 740, 400, 420);
+const batt = el("g", {}, heatCard);
+el("rect", { x: 170, y: 790, width: 230, height: 120, rx: 22, fill: "none", stroke: "#4A2A1A", "stroke-width": 10 }, batt);
+el("rect", { x: 400, y: 825, width: 22, height: 50, rx: 8, fill: "#4A2A1A" }, batt);
+const battFill = el("rect", { x: 184, y: 804, height: 92, rx: 12, fill: "#E2502C" }, batt);
+el("path", { d: "M298 812 L262 858 L288 858 L270 894 L320 840 L292 840 L310 812 Z", fill: "#FFFFFF", stroke: "#4A2A1A", "stroke-width": 4 }, batt);
+const heatRows = ["体温 ↑", "消化 ↑", "活力 ↑"].map((s, i) => txt(heatCard, 300, 990 + i * 62, s, 46, "#4A2A1A"));
+
+// --- uvb：UVB → D3 → 钙 → 硬壳 链条
+const uvbCard = card(90, 730, 400, 450);
+const chain = [["☀ UVB", "#9B6BFF"], ["维生素D3", "#F08A2B"], ["吸收 钙", "#3C8FD8"], ["硬壳 ✓", "#3F9A3A"]].map(([s, c], i) => {
+  const g = el("g", {}, uvbCard);
+  el("rect", { x: 130, y: 760 + i * 104, width: 320, height: 72, rx: 36, fill: c }, g);
+  txt(g, 290, 810 + i * 104, s, 42, "#FFFFFF", 900);
+  if (i < 3) el("path", { d: `M290 ${834 + i * 104} l0 22 m-12 -12 l12 12 l12 -12`, stroke: "#4A2A1A", "stroke-width": 6, fill: "none", "stroke-linecap": "round" }, g);
+  return g;
+});
+
+// --- soft：缺钙后果
+const softCard = card(100, 760, 380, 330);
+const warn = el("g", {}, softCard);
+el("path", { d: "M290 790 L350 900 L230 900 Z", fill: "#E2502C", stroke: "#4A2A1A", "stroke-width": 6, "stroke-linejoin": "round" }, warn);
+txt(warn, 290, 888, "!", 74, "#FFFFFF", 900);
+const softRows = ["✕ 缺钙", "✕ 软甲 · 变形"].map((s, i) => txt(softCard, 290, 980 + i * 64, s, 46, "#C43C22"));
+
+// --- dry：防病盾牌
+const dryCard = card(110, 800, 340, 300);
+el("path", { d: "M280 830 L360 860 Q 360 960 280 1000 Q 200 960 200 860 Z", fill: "#3F9A3A", stroke: "#2C6D2A", "stroke-width": 6 }, dryCard);
+el("path", { d: "M245 912 L272 940 L320 884", stroke: "#FFFFFF", "stroke-width": 12, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }, dryCard);
+txt(dryCard, 280, 1064, "预防皮肤病", 44, "#2C6D2A");
+
+// --- tips：三条清单
+const tipsCard = card(80, 720, 520, 470);
+const tipRows = [["缸里要有晒台", "方便爬上来晒"], ["装 UVB 灯", "隔玻璃晒效果差"], ["留水和阴凉", "别晒过头"]].map(([a, b], i) => {
+  const g = el("g", {}, tipsCard);
+  const y = 790 + i * 140;
+  el("circle", { cx: 150, cy: y + 14, r: 38, fill: "#E2502C" }, g);
+  txt(g, 150, y + 32, String(i + 1), 50, "#FFFFFF", 900);
+  txt(g, 210, y + 18, a, 46, "#4A2A1A", 900, "start");
+  txt(g, 210, y + 70, b, 34, "#9A7456", 600, "start");
+  return g;
+});
+
+// --- end：爱心
+const hearts = [];
+for (let i = 0; i < 7; i++) {
+  const h = el("path", { d: "M0 10 C -26 -12 -14 -34 0 -20 C 14 -34 26 -12 0 10 Z", fill: i % 2 ? "#E2502C" : "#FF8A65" }, cards);
+  hearts.push({ h, x: 600 + rnd() * 340, ph: rnd(), sp: 0.8 + rnd() * 0.6 });
+}
+
+// 细菌 / 水珠
+const germs = [[575, 700, "#9C7BD6"], [950, 690, "#7FB86A"], [620, 820, "#D97BA6"], [965, 800, "#9C7BD6"]].map(([x, y, c]) => {
+  const g = el("g", {}, $("germs"));
+  el("circle", { r: 26, fill: c }, g);
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; el("circle", { cx: Math.cos(a) * 30, cy: Math.sin(a) * 30, r: 6, fill: c }, g); }
+  el("circle", { cx: -8, cy: -4, r: 5, fill: "#FFFFFF" }, g); el("circle", { cx: 8, cy: -4, r: 5, fill: "#FFFFFF" }, g);
+  el("circle", { cx: -8, cy: -3, r: 2.5, fill: "#222" }, g); el("circle", { cx: 8, cy: -3, r: 2.5, fill: "#222" }, g);
+  return { g, x, y };
+});
+const drops = [[-60, -150], [10, -165], [70, -140], [-100, -110], [110, -100]].map(([x, y]) => ({ e: el("path", { d: "M0 -16 Q 12 0 0 10 Q -12 0 0 -16 Z" }, $("drops")), x, y }));
+const uvw = [0, 1, 2].map(() => el("path", {}, $("uvWaves")));
+
+/* ======================= 场景注册表 + 切换 ======================= */
+// 新增场景：在 #scenes 里加 <g id="scene-xxx" class="scene">，再在这里登记。
+//   bask：乌龟在该场景的落脚点（四肢着地时的原点；legs 底部 = y + 51）
+//   clip：乌龟需要被裁剪的区域（鱼缸玻璃），不需要填 null
+//   ambient(t)：该场景自己的环境动画（可选）
+const SCENES = {
+  tank:    { bask: { x: 730, y: 779 }, clip: "url(#tankClip)" },
+  outdoor: { bask: { x: 745, y: 941 }, clip: null, ambient: outdoorAmbient },
+};
+const sceneOf = (i) => TL.segments[i].scene || "tank";
+// 当前段：每段开始前 0.4 秒开始转场
+function segAt(t) { let i = 0; TL.segments.forEach((s, k) => { if (t >= s.start - 0.4) i = k; }); return i; }
+function sceneState(t) {
+  const i = segAt(t), cur = sceneOf(i), prev = i > 0 ? sceneOf(i - 1) : cur;
+  const p = prev === cur ? 1 : easeInOut(prog(t, TL.segments[i].start - 0.4, 0.4));
+  return { i, cur, prev, p, home: p < 0.5 ? prev : cur };   // home：乌龟此刻所在场景
+}
+function renderScenes(t) {
+  const st = sceneState(t);
+  Object.keys(SCENES).forEach((name) => {
+    const g = $("scene-" + name);
+    const w = (name === st.cur ? st.p : 0) + (name === st.prev && st.prev !== st.cur ? 1 - st.p : 0);
+    g.setAttribute("opacity", w); hide(g, w <= 0);
+    if (w > 0 && SCENES[name].ambient) SCENES[name].ambient(t);
+  });
+  // 乌龟：转场中间淡出 → 换位置 → 淡入
+  const tl = $("turtleLayer");
+  tl.setAttribute("opacity", st.prev === st.cur ? 1 : Math.abs(1 - 2 * st.p));
+  const clip = SCENES[st.home].clip;
+  if (clip) tl.setAttribute("clip-path", clip); else tl.removeAttribute("clip-path");
+  return st;
+}
+
+/* ---------- 户外场景的静态元素与环境动画（示例） ---------- */
+for (let i = 0; i < 12; i++) el("rect", { x: 100, y: -9, width: 46, height: 18, rx: 9, fill: "#FFD25A", transform: `rotate(${i * 30})` }, $("sunRays"));
+for (let i = 0; i < 26; i++) { const x = 20 + rnd() * 1040, y = 1160 + rnd() * 70; el("path", { d: `M${x} ${y} l-8 -26 l8 14 l6 -30 l6 30 l8 -14 l-8 26 Z` }, $("grassTufts")); }
+[[520, 1185, "#FFFFFF"], [960, 1200, "#FFD25A"], [430, 1225, "#FF9E7A"], [1010, 1175, "#FFFFFF"]].forEach(([x, y, c]) => {
+  const f = el("g", { transform: `translate(${x} ${y})` }, $("flowers"));
+  for (let k = 0; k < 5; k++) el("circle", { cx: Math.cos(k * 1.256) * 9, cy: Math.sin(k * 1.256) * 9, r: 7, fill: c }, f);
+  el("circle", { r: 6, fill: "#F0A030" }, f);
+});
+const ripples = [0, 1, 2].map(() => el("ellipse", {}, $("ripples")));
+function outdoorAmbient(t) {
+  $("sunRays").setAttribute("transform", `translate(880 720) rotate(${t * 12})`);
+  $("cloud1").setAttribute("transform", `translate(${(180 + t * 14) % 1300 - 110} 690)`);
+  $("cloud2").setAttribute("transform", `translate(${(760 + t * 9) % 1300 - 110} 800)`);
+  ripples.forEach((r, i) => { const k = (t * 0.5 + i / 3) % 1; set(r, { cx: 240, cy: 1208, rx: 30 + k * 150, ry: 8 + k * 34, opacity: 1 - k }); });
+}
+
+/* ======================= 乌龟姿态 ======================= */
+// 每期按主题改这里：返回 { x, y, rot, mode }，mode ∈ swim / climb / bask（可自行扩展）。
+// 默认：首段若在鱼缸，演示「游过来 → 爬上晒台」；其余时间待在当前场景的落脚点。
+function turtlePose(t, home) {
+  const h = SEG.hook.start, B = SCENES[home].bask;
+  if (sceneOf(0) === "tank" && home === "tank" && t < h + 3.6) {
+    if (t < h + 2.4) {               // 水里游向斜坡
+      const p = easeInOut(prog(t, h - 0.3, 2.7));
+      return { x: lerp(220, 420, p), y: lerp(1040, 920, p) + Math.sin(t * 3) * 10, rot: -8, mode: "swim" };
+    }
+    const p = easeInOut(prog(t, h + 2.4, 1.2));   // 沿斜坡爬上晒台
+    return { x: lerp(420, B.x, p), y: lerp(905, B.y, p), rot: lerp(-28, 0, easeOut(p)), mode: "climb" };
+  }
+  return { x: B.x, y: B.y, rot: 0, mode: "bask" };
+}
+function renderTurtle(t, st) {
+  const { x, y, rot, mode } = turtlePose(t, st.home);
+  let sx = 0.95, sy = 0.95, legF = 0, legB = 0, neck = 0, bodyDrop = 0;
+  if (mode === "swim") { legF = Math.sin(t * 9) * 35; legB = -Math.sin(t * 9) * 35; }
+  else if (mode === "climb") { legF = Math.sin(t * 12) * 22; legB = -Math.sin(t * 12) * 22; }
+  else {
+    // 晒背姿势：四肢摊开、脖子伸长、身体放低
+    const p = easeOut(prog(t, SEG.hook.start + 3.6, 0.8));
+    legF = -72 * p; legB = 72 * p; neck = 26 * p; bodyDrop = 43 * p;
+    // 结尾挥手
+    if (t > SEG.end.start) legF = -72 - 50 * Math.abs(Math.sin((t - SEG.end.start) * 6)) * prog(t, SEG.end.start, 0.3);
+  }
+  // 软甲：龟壳软塌抖动
+  const soft = prog(t, SEG.soft.start + 0.3, 0.6) * (1 - prog(t, SEG.dry.start - 0.2, 0.6));
+  const wob = soft * Math.sin(t * 7) * 0.06;
+  set($("shell"), { transform: `translate(0 -12) scale(${1 + wob} ${1 - soft * 0.12 - wob}) translate(0 12)` });
+  set($("turtle"), { transform: `translate(${x} ${y + bodyDrop}) rotate(${rot}) scale(${sx} ${sy})` });
+  set($("legFront"), { transform: `translate(84 -18) rotate(${legF})` });
+  set($("legBack"), { transform: `translate(-88 -18) rotate(${legB})` });
+  set($("neckHead"), { transform: `translate(${neck} ${-neck * 0.3})` });
+  $("head").setAttribute("transform", `translate(200 -62) rotate(${mode === "bask" ? Math.sin(t * 1.3) * 3 : 0})`);
+  // 眨眼：每 3.1 秒眨一次
+  const bp = (t % 3.1) / 3.1; const blink = bp > 0.94 ? Math.sin(((bp - 0.94) / 0.06) * Math.PI) : 0;
+  $("lid").setAttribute("height", 38 * blink);
+  // 颜色：软甲段变苍白
+  $("tintM").setAttribute("values", 1 - soft * 0.55);
+  // 嘴：结尾开心张嘴
+  $("mouth").setAttribute("d", t > SEG.end.start ? "M22 12 Q 36 34 50 10" : "M24 16 Q 38 22 48 12");
+}
+
+/* ======================= 环境动画 ======================= */
+function renderAmbient(t) {
+  // 水面波浪
+  let d = "M72 870", s = "M72 870";
+  for (let x = 72; x <= 1008; x += 24) { const y = 870 + Math.sin(x * 0.03 + t * 2.2) * 4; d += ` L${x} ${y}`; s += ` L${x} ${y}`; }
+  $("waterBody").setAttribute("d", d + " L1008 1218 L72 1218 Z");
+  $("surface").setAttribute("d", s);
+  $("beams").setAttribute("opacity", 0.65 + Math.sin(t * 1.3) * 0.2);
+  blades.forEach((b) => {
+    const sway = Math.sin(t * 1.6 + b.ph) * 18;
+    b.p.setAttribute("d", `M${b.x - 10} 1190 Q ${b.x + sway * 0.5} ${1190 - b.h * 0.5} ${b.x + sway} ${1190 - b.h} Q ${b.x + 8 + sway * 0.5} ${1190 - b.h * 0.5} ${b.x + 10} 1190 Z`);
+  });
+  bubbles.forEach((b) => {
+    const k = ((t * b.sp + b.ph * 100) % 460);
+    set(b.c, { cx: b.x + Math.sin(t * 2 + b.ph) * 8, cy: 1180 - k, opacity: clamp((300 - k) / 60) });
+  });
+  // 晒灯：soft 段熄灭
+  const off = prog(t, SEG.soft.start + 0.2, 0.4) * (1 - prog(t, SEG.dry.start, 0.4));
+  const heatBoost = SEG.heat.start <= t && t < SEG.uvb.start ? 0.15 * Math.sin((t - SEG.heat.start) * 4) : 0;
+  $("lampCone").setAttribute("opacity", (0.85 + heatBoost + Math.sin(t * 5) * 0.05) * (1 - off));
+  $("bulb").setAttribute("fill", off > 0.5 ? "#9C978F" : "#FFF3B0");
+}
+
+/* ======================= 分镜 ======================= */
+function renderCards(t) {
+  // heat
+  const H = SEG.heat, He = segEnd("heat") - 0.3;
+  popIn(heatCard, t, H.start + 0.2, 300, 950, He);
+  const fill = easeInOut(prog(t, H.start + 0.6, capStart("heat", 2) - H.start));
+  set(battFill, { width: 22 + 180 * fill, fill: fill < 0.5 ? "#E2502C" : fill < 0.85 ? "#F0B33A" : "#4CB050" });
+  heatRows.forEach((r, i) => popIn(r, t, capStart("heat", 2) + 0.2 + i * 0.5, 300, 975 + i * 62, He));
+  // uvb
+  const U = SEG.uvb, Ue = segEnd("uvb") - 0.3;
+  popIn(uvbCard, t, U.start + 0.1, 290, 955, Ue);
+  const cs = [capStart("uvb", 0) + 0.1, capStart("uvb", 1) + 1.0, capStart("uvb", 2) + 0.3, capStart("uvb", 3) + 0.3];
+  chain.forEach((c, i) => popIn(c, t, cs[i], 290, 796 + i * 104, Ue));
+  // UVB 波纹：从晒灯射向乌龟
+  const uvOn = prog(t, U.start + 0.3, 0.3) * (1 - prog(t, Ue, 0.3));
+  uvw.forEach((w, i) => {
+    const off = ((t * 1.2 + i / 3) % 1);
+    const x0 = 740 + i * 34, y0 = 630 + off * 80;
+    let d = `M${x0} ${y0}`;
+    for (let k = 1; k <= 6; k++) d += ` L${x0 + Math.sin(k * 1.6) * 10} ${y0 + k * 9}`;
+    set(w, { d, opacity: uvOn * (1 - off) });
+  });
+  $("shine").setAttribute("opacity", 0.25 + 0.5 * prog(t, capStart("uvb", 3) + 0.3, 0.3) * (1 - prog(t, Ue, 0.3)) * (0.6 + 0.4 * Math.sin(t * 8)));
+  // soft
+  const S = SEG.soft, Se = segEnd("soft") - 0.3;
+  popIn(softCard, t, S.start + 0.1, 290, 925, Se);
+  softRows.forEach((r, i) => popIn(r, t, capStart("soft", i) + 0.2 + i * 0.4, 290, 965 + i * 64, Se));
+  popIn(warn, t, S.start + 0.3, 290, 860, Se);
+  // dry：水珠蒸发、细菌被消灭
+  const D = SEG.dry, De = segEnd("dry") - 0.3;
+  drops.forEach((d, i) => {
+    const a = prog(t, D.start, 0.3) * (1 - prog(t, D.start + 0.4, 10));
+    const up = easeInOut(prog(t, D.start + 1.0 + i * 0.2, 1.4));
+    set(d.e, { transform: `translate(${d.x} ${d.y - up * 120}) scale(${1 - up * 0.6})`, opacity: t >= D.start && t < De ? a * (1 - up) : 0 });
+  });
+  germs.forEach((g, i) => {
+    const s = capStart("dry", 1) - 0.2 + i * 0.15;
+    const p = backOut(prog(t, s, 0.35));
+    const kill = prog(t, capStart("dry", 2) - 0.4 + i * 0.12, 0.25);
+    const vis = t >= s && kill < 1 && t < De;
+    hide(g.g, !vis);
+    set(g.g, { transform: `translate(${g.x + Math.sin(t * 3 + i) * 6} ${g.y + Math.cos(t * 2.5 + i) * 6}) scale(${Math.max(0.01, p * (1 + kill * 0.6))})`, opacity: 1 - kill });
+  });
+  popIn(dryCard, t, capStart("dry", 2) - 0.1, 280, 950, De);
+  // tips
+  const T = SEG.tips, Te = segEnd("tips") - 0.3;
+  popIn(tipsCard, t, T.start + 0.1, 340, 955, Te);
+  [1, 2, 4].forEach((ci, i) => popIn(tipRows[i], t, capStart("tips", ci) - 0.1, 340, 820 + i * 140, Te));
+  // end：爱心上飘
+  const E = SEG.end;
+  hearts.forEach((h, i) => {
+    const k = ((t - E.start) * h.sp + h.ph) % 1;
+    const on = t > E.start + 0.3 + i * 0.12;
+    set(h.h, { transform: `translate(${h.x + Math.sin(k * 6) * 20} ${760 - k * 220}) scale(${1.2 + k})`, opacity: on ? (1 - k) : 0 });
+  });
+}
+
+/* ======================= 主渲染 ======================= */
+let laidOut = false;
+window.render = function (t) {
+  if (!laidOut) { layoutTitles(); laidOut = true; }
+  const st = renderScenes(t);
+  renderAmbient(t);
+  renderTurtle(t, st);
+  renderCards(t);
+  renderTitles(t);
+  renderCaption(t);
+  $("fade").setAttribute("opacity", Math.max(1 - prog(t, 0, 0.4), prog(t, TL.total - 0.6, 0.6)));
+};
+</script>
+</body>
+</html>
