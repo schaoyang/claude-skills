@@ -21,7 +21,7 @@ def to_wav(src, dst):
 
 
 async def main():
-    t = 0.6  # 片头留白
+    t = 0.25  # 片头留白：第一句 0.4 秒内开口（提升版规范）
     timeline = []
     for i, seg in enumerate(script["segments"]):
         mp3 = os.path.join(AUDIO, f"seg{i}.mp3")
@@ -40,7 +40,7 @@ async def main():
                          "voiceStart": round(t, 3), "dur": round(dur, 3), "captions": caps, "wav": wav})
         print(f"{seg['id']:6s} start={t:6.2f}s dur={dur:5.2f}s")
         t += dur + script["gap"]
-    total = max(t + 1.2, float(script.get("target", 0)))  # 片尾留白；不足目标时长则补齐
+    total = max(t + 0.9, float(script.get("target", 0)))  # 片尾留白 0.9 秒；不足目标时长则补齐（target 应设为本期目标时长 25~35）
     json.dump({"total": round(total, 3), "segments": timeline},
               open(os.path.join(HERE, "timeline.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"TOTAL {total:.2f}s")
